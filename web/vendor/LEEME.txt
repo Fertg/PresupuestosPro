@@ -1,0 +1,41 @@
+Librerías externas de PresupuestosPro
+=====================================
+
+Ficheros copiados tal cual. No se cargan desde internet en tiempo de uso.
+
+idb-keyval.js
+  Origen:  https://cdn.jsdelivr.net/npm/idb-keyval@6.3.0/dist/index.js
+  Versión: 6.3.0 (módulo ES)
+  Uso:     import { get, set } from "../vendor/idb-keyval.js";
+
+pdfmake.min.js
+  Origen:  https://cdn.jsdelivr.net/npm/pdfmake@0.3.11/build/pdfmake.min.js
+  Versión: 0.3.11
+  Uso:     script clásico (no módulo). Al cargarlo crea la variable global window.pdfMake.
+
+vfs_fonts.js
+  Origen:  https://cdn.jsdelivr.net/npm/pdfmake@0.3.11/build/vfs_fonts.js
+  Versión: 0.3.11 (fuente Roboto)
+
+Cómo se registran las fuentes en el navegador (0.3.x)
+  1. Cargar primero pdfmake.min.js y, cuando termine, vfs_fonts.js.
+  2. vfs_fonts.js comprueba si existe window.pdfMake.addVirtualFileSystem y, si existe,
+     llama a pdfMake.addVirtualFileSystem(vfs) él solo. No hay que hacer nada más.
+  3. pdfMake trae ya definida la familia "Roboto" (normal, negrita, cursiva) como fuente
+     por defecto, así que no hace falta asignar pdfMake.fonts.
+  (En 0.2.x se hacía pdfMake.vfs = pdfFonts.pdfMake.vfs; en 0.3.x ya no.)
+
+Firma de la descarga en 0.3.x
+  pdfMake.createPdf(definicionDocumento).download(nombreFichero)  →  devuelve una Promise.
+  Hay que esperarla (await) para capturar errores de generación.
+  También existe getBlob() (Promise<Blob>).
+
+Fuentes de la interfaz (web/fuentes/)
+  Roboto-Regular.ttf (peso 400) y Roboto-Medium.ttf (peso 500) se extrajeron una sola vez de
+  vfs_fonts.js 0.3.11: es la misma Roboto que usa el PDF. No se descargó nada de internet.
+  La «negrita» de la app usa el peso 500, igual que pdfmake usa Roboto-Medium para bold.
+  Cómo volver a extraerlas: con un comando puntual de Node desde la raíz del proyecto, leer
+  web/vendor/vfs_fonts.js, buscar cada entrada "Roboto-Regular.ttf" / "Roboto-Medium.ttf"
+  (su valor es una cadena base64) y escribirla como binario en web/fuentes/ con
+  Buffer.from(base64, "base64"). Cada fichero ocupa ≈ 154 KB y empieza por los bytes 00 01 00 00.
+  Licencia de Roboto: Apache 2.0.
